@@ -7,10 +7,25 @@ import './style.css';
 
 type Library = 'radix' | 'beeq';
 
+function ReadingRoomContext({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="demo-context">
+    <p className="eyebrow">{label}</p>
+    <p>{children}</p>
+  </div>;
+}
+
+function ShortcutKeys() {
+  return <dl className="shortcut-keys">
+    <div><dt><kbd>Tab</kbd></dt><dd>Move to the next control</dd></div>
+    <div><dt><kbd>Shift</kbd> + <kbd>Tab</kbd></dt><dd>Move to the previous control</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Close and return to the opener</dd></div>
+  </dl>;
+}
+
 function DialogDemo({ library }: { library: Library }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const title = 'Keyboard shortcuts';
-  const details = 'Use Tab to move forward or Shift+Tab to move back. Press Escape to close.';
+  const details = 'These shortcuts work without a mouse.';
   if (library === 'radix') {
     return <Dialog.Root>
       <Dialog.Trigger asChild><button>Open shortcuts</button></Dialog.Trigger>
@@ -19,6 +34,7 @@ function DialogDemo({ library }: { library: Library }) {
         <Dialog.Content className="dialog">
           <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Description>{details}</Dialog.Description>
+          <ShortcutKeys />
           <Dialog.Close asChild><button>Done</button></Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
@@ -30,19 +46,36 @@ function DialogDemo({ library }: { library: Library }) {
 function BeeqDialogDemo({ trigger, title, details }: { trigger: React.RefObject<HTMLButtonElement | null>; title: string; details: string }) {
   const id = useId();
   const done = useRef<HTMLButtonElement>(null);
+  const openedByUser = useRef(false);
   const element = () => document.getElementById(id) as (HTMLElement & { show(): Promise<void>; hide(): Promise<void> }) | null;
   return <>
-    <button ref={trigger} onClick={() => void element()?.show()}>Open shortcuts</button>
-    <BqDialog id={id} hideCloseButton onBqAfterOpen={() => done.current?.focus()} onBqAfterClose={() => trigger.current?.focus()}>
+    <button ref={trigger} onClick={() => {
+      openedByUser.current = true;
+      void element()?.show();
+    }}>Open shortcuts</button>
+    <BqDialog id={id} hideCloseButton onBqAfterOpen={() => done.current?.focus()} onBqAfterClose={() => {
+      // BeeQ also reports the initial closed state while its element hydrates.
+      if (openedByUser.current) trigger.current?.focus();
+      openedByUser.current = false;
+    }}>
       <h3 slot="title">{title}</h3>
       <p>{details}</p>
+      <ShortcutKeys />
       <button slot="footer" ref={done} onKeyDown={event => { if (event.key === 'Tab') event.preventDefault(); }} onClick={() => void element()?.hide()}>Done</button>
     </BqDialog>
   </>;
 }
 
-const tabContent = { overview: 'The reading room is open until 18:00.', access: 'Use the step-free entrance on Garden Street.' };
+const tabContent = {
+  overview: { label: 'Visiting hours', detail: 'The reading room is open until 18:00.' },
+  access: { label: 'Entrance', detail: 'Use the step-free entrance on Garden Street.' },
+};
 const tabNames = { overview: 'Overview', access: 'Access' };
+
+function RoomDetails({ tab }: { tab: keyof typeof tabContent }) {
+  const { label, detail } = tabContent[tab];
+  return <ReadingRoomContext label={label}>{detail}</ReadingRoomContext>;
+}
 
 function TabDemo({ library }: { library: Library }) {
   const id = useId();
@@ -66,8 +99,8 @@ function TabDemo({ library }: { library: Library }) {
         <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
         <Tabs.Trigger value="access">Access</Tabs.Trigger>
       </Tabs.List>
-      <Tabs.Content value="overview">{tabContent.overview}</Tabs.Content>
-      <Tabs.Content value="access">{tabContent.access}</Tabs.Content>
+      <Tabs.Content value="overview"><RoomDetails tab="overview" /></Tabs.Content>
+      <Tabs.Content value="access"><RoomDetails tab="access" /></Tabs.Content>
     </Tabs.Root>;
   }
   return <>
@@ -82,7 +115,7 @@ function TabDemo({ library }: { library: Library }) {
     </BqTabGroup>
     {(['overview', 'access'] as const).map(key =>
       <div key={key} id={id + key + '-panel'} role="tabpanel" aria-label={tabNames[key]} hidden={selected !== key} tabIndex={0}>
-        {tabContent[key]}
+        <RoomDetails tab={key} />
       </div>)}
   </>;
 }
@@ -95,7 +128,11 @@ function SwitchDemo({ library }: { library: Library }) {
       <Switch.Root id={id} className="switch" checked={enabled} onCheckedChange={setEnabled}><Switch.Thumb /></Switch.Root>
       <Label.Root htmlFor={id}>Show reading reminders</Label.Root>
     </div> : <BqSwitch name="Show reading reminders" checked={enabled} onBqChange={event => setEnabled(event.detail.checked)}>Show reading reminders</BqSwitch>}
-    <p className="state" role="status">{enabled ? 'Reminders on' : 'Reminders off'}</p>
+    <div className="demo-context">
+      <p className="eyebrow">Closing-time reminder</p>
+      <p role="status">{enabled ? 'Reminders on' : 'Reminders off'}</p>
+      {enabled && <p className="preview-detail">The room closes at 18:00. Bring your books to the front desk by 17:45.</p>}
+    </div>
   </>;
 }
 
@@ -103,6 +140,7 @@ function FieldDemo({ library }: { library: Library }) {
   const id = useId();
   const [name, setName] = useState('');
   const [state, setState] = useState<'idle' | 'error' | 'saved'>('idle');
+  const [savedName, setSavedName] = useState('');
   const error = 'Enter a display name.';
   const hint = 'Use the name you want readers to see.';
   useEffect(() => {
@@ -123,7 +161,9 @@ function FieldDemo({ library }: { library: Library }) {
   }, [id, library, state]);
   return <form noValidate onSubmit={event => {
     event.preventDefault();
-    setState(name.trim() ? 'saved' : 'error');
+    const trimmedName = name.trim();
+    if (trimmedName) setSavedName(trimmedName);
+    setState(trimmedName ? 'saved' : 'error');
   }}>
     {library === 'radix' ? <>
       <Label.Root htmlFor={id}>Display name</Label.Root>
@@ -136,18 +176,22 @@ function FieldDemo({ library }: { library: Library }) {
       <span id={id + '-hint'} slot="helper-text">{state === 'error' ? error : hint}</span>
     </BqInput>}
     <button type="submit">Save display name</button>
-    <p className="state" role="status">{state === 'saved' ? 'Display name saved for this example.' : state === 'error' ? error : ''}</p>
+    <p className={state === 'error' ? 'state error-message' : 'state'} role="status">{state === 'saved' ? 'Display name saved for this example.' : state === 'error' ? error : ''}</p>
+    {savedName && <ReadingRoomContext label="Reader card">{savedName}</ReadingRoomContext>}
   </form>;
 }
 
 const criteria = 'https://www.w3.org/TR/WCAG22/';
 
-function Pattern({ id, title, input, result, children, note, link, criterion }: {
-  id: string; title: string; input: string; result: string; children: (library: Library) => ReactNode; note: string; link: string; criterion: string;
+function Pattern({ id, title, scenario, steps, children, note, link, criterion }: {
+  id: string; title: string; scenario: string; steps: string[]; children: (library: Library) => ReactNode; note: string; link: string; criterion: string;
 }) {
   return <section id={id} aria-labelledby={id + '-title'}>
     <header className="pattern-header">
-      <h2 id={id + '-title'}>{title}</h2>
+      <div>
+        <h2 id={id + '-title'}>{title}</h2>
+        <p>{scenario}</p>
+      </div>
       <a href={criteria + '#' + link}>{criterion}</a>
     </header>
     <div className="implementations">
@@ -157,33 +201,42 @@ function Pattern({ id, title, input, result, children, note, link, criterion }: 
       </div>)}
     </div>
     <div className="verification">
-      <p><strong>{input}</strong><span aria-hidden="true"> → </span> {result}</p>
+      <h3>Keyboard walkthrough</h3>
+      <ol className="steps">{steps.map(step => <li key={step}>{step}</li>)}</ol>
       <p>{note}</p>
     </div>
   </section>;
 }
 
 function App() {
+  useEffect(() => {
+    const theme = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => document.documentElement.setAttribute('bq-mode', theme.matches ? 'dark' : 'light');
+    applyTheme();
+    theme.addEventListener('change', applyTheme);
+    return () => theme.removeEventListener('change', applyTheme);
+  }, []);
   return <>
     <a className="skip" href="#main">Skip to examples</a>
     <header className="hero">
       <div className="shell">
+        <p className="eyebrow">Radix and BeeQ</p>
         <h1>Accessible UI patterns</h1>
-        <p>Try the same four controls in Radix and BeeQ. Use your keyboard to compare how they handle focus, state and errors.</p>
+        <p>Use a fictional reading room to compare how two component libraries handle focus, state and form errors.</p>
         <nav aria-label="Examples"><a href="#dialog">Dialog</a><a href="#tabs">Tabs</a><a href="#switch">Switch</a><a href="#field">Form field</a></nav>
       </div>
     </header>
     <main id="main" className="shell" tabIndex={-1}>
-      <Pattern id="dialog" title="Modal dialog" input="Open → Tab → Escape" result="Focus returns to the opener."
+      <Pattern id="dialog" title="Modal dialog" scenario="Open the reading-room keyboard guide." steps={['Open shortcuts. Focus moves to Done.', 'Press Tab or Shift+Tab. Focus stays in the dialog.', 'Press Escape. Focus returns to Open shortcuts.']}
         note="The primitives handle modal focus. Verify the dialog name, useful initial focus and return focus in the page."
         criterion="2.1.2 No Keyboard Trap" link="no-keyboard-trap">{library => <DialogDemo library={library} />}</Pattern>
-      <Pattern id="tabs" title="Tabs" input="Tab → Arrow keys" result="Move between views and confirm the selected panel."
+      <Pattern id="tabs" title="Tabs" scenario="Switch between visiting hours and entrance information." steps={['Focus Overview.', 'Press Right Arrow to move focus to Access.', 'Press Enter and read the selected panel.']}
         note="The libraries supply tab controls. Verify indicator contrast, focus visibility and the tab-to-panel relationship with assistive technology."
         criterion="4.1.2 Name, Role, Value" link="name-role-value">{library => <TabDemo library={library} />}</Pattern>
-      <Pattern id="switch" title="Switch" input="Focus → Space" result="The setting changes and its label stays the same."
+      <Pattern id="switch" title="Switch" scenario="Turn on a sample closing-time reminder." steps={['Focus Show reading reminders.', 'Press Space. The checked state changes.', 'Read the status and the reminder preview.']}
         note="The libraries expose the on/off state. The visible label and text status let people read the result without relying on color."
         criterion="2.1.1 Keyboard" link="keyboard">{library => <SwitchDemo library={library} />}</Pattern>
-      <Pattern id="field" title="Form field" input="Submit an empty field → Correct it" result="A text message tells you what to enter."
+      <Pattern id="field" title="Form field" scenario="Choose the name displayed on a sample reader card." steps={['Save with the name empty.', 'Read the error and enter a name.', 'Save again and verify the updated reader card.']}
         note="Radix supplies the label primitive, BeeQ supplies the input. The surrounding form owns validation and announces the result."
         criterion="3.3.1 Error Identification" link="error-identification">{library => <FieldDemo library={library} />}</Pattern>
     </main>

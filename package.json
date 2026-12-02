@@ -10,7 +10,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "playwright test"
+    "test": "playwright test",
+    "capture:examples": "node scripts/capture-examples.mjs"
   },
   "dependencies": {
     "@beeq/core": "1.18.0",

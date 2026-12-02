@@ -15,6 +15,8 @@ for (const library of ['Radix', 'BeeQ']) {
     await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();
     expect(results.violations).toEqual([]);
     await page.keyboard.press('Escape');
@@ -39,6 +41,10 @@ for (const library of ['Radix', 'BeeQ']) {
     await page.keyboard.press('Space');
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await expect(panel.getByRole('status')).toHaveText('Reminders on');
+    await expect(panel.getByText('The room closes at 18:00.', { exact: false })).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await expect(panel.getByText('The room closes at 18:00.', { exact: false })).toHaveCount(0);
 
     const form = page.locator('#field').getByRole('group', { name: library });
     const submit = form.getByRole('button', { name: 'Save display name' });
@@ -47,21 +53,28 @@ for (const library of ['Radix', 'BeeQ']) {
     const field = form.getByRole('textbox', { name: 'Display name' });
     await expect(field).toHaveAttribute('aria-invalid', 'true');
     await expect(field).toHaveAccessibleDescription('Enter a display name.');
+    expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
     await field.fill('A. Reader');
     await submit.click();
     await expect(form.getByRole('status')).toHaveText('Display name saved for this example.');
+    await expect(form.getByText('A. Reader', { exact: true })).toBeVisible();
+    await expect(field).toHaveAttribute('aria-invalid', 'false');
   });
 }
 
-for (const width of [320, 1440]) {
-  test(`reflow and automated WCAG checks at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    await expect(page.getByRole('switch')).toHaveCount(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const results = await new AxeBuilder({ page }).withTags(tags).analyze();
-    expect(results.violations).toEqual([]);
-  });
+for (const width of [320, 768, 1440]) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`reflow and automated WCAG checks at ${width}px in ${colorScheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/');
+      await expect(page.getByRole('switch')).toHaveCount(2);
+      await expect(page.locator('html')).toHaveAttribute('bq-mode', colorScheme);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+      expect(results.violations).toEqual([]);
+    });
+  }
 }
 
 test('narrow forced-colors preview loads its assets locally', async ({ page }) => {
@@ -71,6 +84,24 @@ test('narrow forced-colors preview loads its assets locally', async ({ page }) =
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('switch')).toHaveCount(2);
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to examples' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+  for (const control of await page.getByRole('switch').all()) {
+    // BeeQ forwards pointer activation from its surrounding native label.
+    const [width, height] = await control.evaluate(element => {
+      const bounds = (element.closest('label') ?? element).getBoundingClientRect();
+      return [bounds.width, bounds.height];
+    });
+    expect(width).toBeGreaterThanOrEqual(24);
+    expect(height).toBeGreaterThanOrEqual(24);
+  }
+  const beeq = page.locator('#switch').getByRole('group', { name: 'BeeQ' });
+  await beeq.getByText('Show reading reminders', { exact: true }).click();
+  await expect(beeq.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect([...requestOrigins]).toEqual(['http://127.0.0.1:4360']);
 });
