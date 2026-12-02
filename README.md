@@ -1,6 +1,8 @@
 # Accessible UI patterns
 
-Try the same four controls in Radix and BeeQ. Each example includes a keyboard flow, a WCAG 2.2 criterion, and a short note on what to check in your own page. The examples use fictional reading-room data. Input stays in the page.
+Try the same four controls in Radix and BeeQ in a fictional reading room. Each example has a keyboard walkthrough, a related WCAG 2.2 criterion, and a short note on what to check in your own page. Input stays in the page.
+
+[Open the live examples](https://iliutastoica.github.io/wcag-2.2-ui-standards/)
 
 ## Run locally
 
@@ -12,9 +14,44 @@ npm run dev
 npm run build
 npx playwright install chromium
 npm test
+npm run capture:examples
 ```
 
 Open the address printed by Vite. Choose a pattern at the top of the page, then try it in both columns with the keyboard.
+
+## What the examples show
+
+These are screenshots of the local production build in Chromium. The examples above are interactive.
+
+### Modal dialog
+
+Open the shortcut guide in either library to check that focus enters the dialog, stays inside while it is open, and returns to the opener on Escape.
+
+![Radix keyboard shortcut dialog with Tab, Shift+Tab and Esc rows](docs/screenshots/dialog-radix.png)
+
+[BeeQ open dialog](docs/screenshots/dialog-beeq.png) · [Both dialog openers and keyboard walkthrough](docs/screenshots/dialog-triggers.png)
+
+### Tabs
+
+Switch between visiting hours and entrance information. The screenshot shows Radix on Overview and BeeQ on Access.
+
+![Radix displays visiting hours while BeeQ displays step-free entrance information](docs/screenshots/tabs.png)
+
+### Switch
+
+Turn on reminders to reveal sample closing-time instructions. The status text shows whether reminders are on or off.
+
+![Radix shows the closing-time reminder and BeeQ shows reminders off](docs/screenshots/switch.png)
+
+[Stacked switch examples at 390px in dark mode](docs/screenshots/switch-mobile-dark.png)
+
+### Form field
+
+Submit an empty name to trigger a text error. Enter a valid name to update the visible reader card. The screenshot shows both outcomes.
+
+![Radix shows the empty-name error and BeeQ shows a saved reader card](docs/screenshots/form-field.png)
+
+## Keyboard flows
 
 | Pattern | Try it | What to verify |
 | --- | --- | --- |

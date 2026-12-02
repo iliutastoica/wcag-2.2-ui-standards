@@ -15,7 +15,9 @@ Run the automated suite against the built site. For a release, also exercise Voi
 
 ## Browser evidence
 
-The component suite verifies modal focus and Escape in both libraries, tab selection, switch state, field errors and recovery, and checks for tagged axe findings at 320px and 1440px in Chromium. The BeeQ wrappers explicitly connect the shadow input to its helper text and reflect panel references where the browser supports element-reference ARIA. Assistive-technology tests remain necessary for those relationships.
+The component suite verifies modal focus cycling and Escape in both libraries, tab selection, switching a reminder on and off, and recovery from an empty display name. Axe scans cover modal and invalid-field states, plus the full page at 320px, 768px and 1440px in light and dark Chromium. A forced-colors test checks the first Tab stop, a visible focus outline, switch target size, reflow and local asset loading.
+
+In this app, BeeQ reports the dialog’s initial closed state while its element hydrates. The wrapper only returns focus after a user-opened dialog closes, so loading the page leaves the skip link first in the tab order. The wrappers also connect the shadow input to its helper text and reflect panel references where the browser supports element-reference ARIA. Screen-reader checks remain necessary for those relationships. The [screenshots](docs/screenshots/) document visual states. Run `npm run capture:examples` after building to regenerate them.
 
 ## Manual status
 
