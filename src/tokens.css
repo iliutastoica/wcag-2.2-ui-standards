@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light dark;
+  --ds-font-body: system-ui, sans-serif;
+  --ds-text-body: 1rem;
+  --ds-text-small: .85rem;
+  --ds-leading-body: 1.55;
+  --ds-space-1: .35rem;
+  --ds-space-2: .55rem;
+  --ds-space-3: .75rem;
+  --ds-space-4: 1rem;
+  --ds-space-5: 1.25rem;
+  --ds-radius-control: .35rem;
+  --ds-radius-panel: .75rem;
+  --ds-radius-pill: 999px;
+  --ds-target-min: 2.75rem;
+  --bq-font-family: var(--ds-font-body);
+  --primary-100: #192b37;
+  --primary-90: #30404b;
+  --primary-70: #5e6a73;
+  --primary-30: #babfc3;
+  --primary-20: #d1d5d7;
+  --primary-10: #e8eaeb;
+  --white: #ffffff;
+  --accent: #ff5640;
+  --ink: var(--primary-100);
+  --muted: var(--primary-70);
+  --line: var(--primary-70);
+  --paper: var(--white);
+  --wash: var(--primary-10);
+  --focus: var(--primary-100);
+  --hero-ink: var(--white);
+  --hero-paper: var(--primary-100);
+  --overlay: rgb(25 43 55 / .6);
+  --control-surface: var(--ink);
+  --control-text: var(--paper);
+  --field-surface: var(--paper);
+  --field-border: var(--ink);
+  --panel-surface: var(--paper);
+  --panel-border: var(--line);
+  color: var(--ink);
+  background: var(--wash);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: var(--white);
+    --muted: var(--primary-20);
+    --line: var(--primary-30);
+    --paper: var(--primary-90);
+    --wash: var(--primary-100);
+    --focus: var(--white);
+  }
+}

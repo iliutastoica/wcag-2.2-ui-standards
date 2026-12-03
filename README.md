@@ -93,3 +93,11 @@ Radix provides the dialog, tabs, switch and label primitives. BeeQ provides its 
 [Review the accessibility evidence](ACCESSIBILITY.md) · [Radix accessibility docs](https://www.radix-ui.com/primitives/docs/overview/accessibility) · [BeeQ project](https://github.com/Endava/BEEQ)
 
 The Radix packages are MIT licensed and BeeQ is Apache-2.0 licensed. See [Third-party notices](THIRD_PARTY_NOTICES.md) and the license files distributed with the dependencies.
+
+## Design system
+
+The examples use a shared CSS token file in `src/tokens.css`. Palette values, type, spacing, and sizes form the foundations. Semantic roles describe surfaces, text, borders, and focus. Component tokens reference those roles for panels, buttons, and fields.
+
+The live **Design tokens** section shows the colors in the active system theme. Radix examples consume the shared CSS directly. BeeQ keeps its own component tokens and theme behavior, uses the shared font, and gets the same minimum target height through its exported parts. The sample forms pair visual error styling with an error message. The accent is decorative.
+
+Use the token file when extending a demo. Check the result in both themes and in forced colors, including focus and invalid states.

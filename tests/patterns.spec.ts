@@ -105,3 +105,16 @@ test('narrow forced-colors preview loads its assets locally', async ({ page }) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect([...requestOrigins]).toEqual(['http://127.0.0.1:4360']);
 });
+
+test('foundation tokens resolve in both themes and set a shared control size', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const foundations = page.getByRole('region', { name: 'Design tokens' });
+  await expect(foundations).toBeVisible();
+  const surface = foundations.locator('[data-token="surface"]');
+  await expect(surface).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(surface).toHaveCSS('background-color', 'rgb(48, 64, 75)');
+  const size = await page.getByRole('button', { name: 'Open shortcuts' }).first().evaluate(element => element.getBoundingClientRect().height);
+  expect(size).toBeGreaterThanOrEqual(44);
+});
