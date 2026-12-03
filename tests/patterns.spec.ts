@@ -115,6 +115,8 @@ test('foundation tokens resolve in both themes and set a shared control size', a
   await expect(surface).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(surface).toHaveCSS('background-color', 'rgb(48, 64, 75)');
+  await expect(foundations.locator('.type-body')).toHaveCSS('font-size', '16px');
+  await expect(foundations.locator('[data-space="4"]')).toHaveCSS('width', '16px');
   const size = await page.getByRole('button', { name: 'Open shortcuts' }).first().evaluate(element => element.getBoundingClientRect().height);
   expect(size).toBeGreaterThanOrEqual(44);
 });

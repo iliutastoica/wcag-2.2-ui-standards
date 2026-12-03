@@ -241,12 +241,26 @@ function App() {
             </ul>
           </div>
           <div className="foundation-card">
-            <h3>Type and spacing</h3>
-            <p>System type at 1rem with a 1.55 line height keeps the examples readable. A shared spacing scale separates labels, controls, errors, and panel content.</p>
+            <h3>Typography</h3>
+            <p>System sans-serif with a 1.55 line height.</p>
+            <ul className="token-samples">
+              <li><span className="type-small">Small text</span><code>--ds-text-small · .85rem</code></li>
+              <li><span className="type-body">Body text</span><code>--ds-text-body · 1rem</code></li>
+            </ul>
+          </div>
+          <div className="foundation-card">
+            <h3>Spacing</h3>
+            <ul className="token-samples">
+              <li><span className="space-sample" data-space="1" aria-hidden="true" /><code>--ds-space-1 · .35rem</code></li>
+              <li><span className="space-sample" data-space="2" aria-hidden="true" /><code>--ds-space-2 · .55rem</code></li>
+              <li><span className="space-sample" data-space="3" aria-hidden="true" /><code>--ds-space-3 · .75rem</code></li>
+              <li><span className="space-sample" data-space="4" aria-hidden="true" /><code>--ds-space-4 · 1rem</code></li>
+              <li><span className="space-sample" data-space="5" aria-hidden="true" /><code>--ds-space-5 · 1.25rem</code></li>
+            </ul>
           </div>
           <div className="foundation-card">
             <h3>Controls and states</h3>
-            <p>Targets are at least 44px high. Focus has a visible outline, invalid fields have text errors, and selection has a visible indicator besides color.</p>
+            <p><code>--ds-target-min</code> sets a 2.75rem minimum height. Focus has a visible outline, invalid fields have text errors, and selection has a visible indicator besides color.</p>
           </div>
         </div>
       </section>
