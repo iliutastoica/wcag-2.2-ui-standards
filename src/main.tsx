@@ -223,10 +223,33 @@ function App() {
         <p className="eyebrow">Radix and BeeQ</p>
         <h1>Accessible UI patterns</h1>
         <p>Use a fictional reading room to compare how two component libraries handle focus, state and form errors.</p>
-        <nav aria-label="Examples"><a href="#dialog">Dialog</a><a href="#tabs">Tabs</a><a href="#switch">Switch</a><a href="#field">Form field</a></nav>
+        <nav aria-label="Examples"><a href="#foundations">Design tokens</a><a href="#dialog">Dialog</a><a href="#tabs">Tabs</a><a href="#switch">Switch</a><a href="#field">Form field</a></nav>
       </div>
     </header>
     <main id="main" className="shell" tabIndex={-1}>
+      <section id="foundations" aria-labelledby="foundations-title">
+        <h2 id="foundations-title">Design tokens</h2>
+        <p>Both libraries share the reading room’s layout, typography, and interaction targets. The system theme changes the colors while the controls keep the same spacing and behavior.</p>
+        <div className="foundation-grid">
+          <div className="foundation-card">
+            <h3>Color roles</h3>
+            <ul>
+              <li><span className="token-swatch" data-token="surface" aria-hidden="true" />Surface</li>
+              <li><span className="token-swatch" data-token="text" aria-hidden="true" />Text</li>
+              <li><span className="token-swatch" data-token="focus" aria-hidden="true" />Focus</li>
+              <li><span className="token-swatch" data-token="accent" aria-hidden="true" />Decorative accent</li>
+            </ul>
+          </div>
+          <div className="foundation-card">
+            <h3>Type and spacing</h3>
+            <p>System type at 1rem with a 1.55 line height keeps the examples readable. A shared spacing scale separates labels, controls, errors, and panel content.</p>
+          </div>
+          <div className="foundation-card">
+            <h3>Controls and states</h3>
+            <p>Targets are at least 44px high. Focus has a visible outline, invalid fields have text errors, and selection has a visible indicator besides color.</p>
+          </div>
+        </div>
+      </section>
       <Pattern id="dialog" title="Modal dialog" scenario="Open the reading-room keyboard guide." steps={['Open shortcuts. Focus moves to Done.', 'Press Tab or Shift+Tab. Focus stays in the dialog.', 'Press Escape. Focus returns to Open shortcuts.']}
         note="The primitives handle modal focus. Verify the dialog name, useful initial focus and return focus in the page."
         criterion="2.1.2 No Keyboard Trap" link="no-keyboard-trap">{library => <DialogDemo library={library} />}</Pattern>
